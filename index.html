@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Havuç Savaşı</title>
   <link rel="icon" href="TemplateData/favicon.png">
-  <link rel="stylesheet" href="TemplateData/style.css?v=2">
+  <link rel="stylesheet" href="TemplateData/style.css?v=3">
 </head>
 <body>
   <img id="logo" src="TemplateData/logo.webp" alt="Havuç Savaşı">
@@ -16,7 +16,7 @@
       <div id="yazi">Havuçlar uyanıyor...</div>
       <div id="cubuk"><div id="dolu"></div></div>
     </div>
-    <img id="cerceve" src="TemplateData/cerceve.webp" alt="">
+    <img id="cerceve" src="TemplateData/cerceve.webp?v=3" alt="">
   </div>
 
   <div id="alt">
@@ -26,6 +26,38 @@
   <div id="uyari"></div>
 
   <script>
+    // Fare kilitliyken tarayıcılar bazen (özellikle tıklayınca) tek seferlik sahte bir fare hareketi gönderiyor
+    // ve kamera aniden dönüyordu. Bunlar oyuna iletilmeden burada durdurulur.
+    (function () {
+      var kilitle = Element.prototype.requestPointerLock;
+      if (!kilitle) return;
+      // fare zaten kilitliyse oyun her tıklamada yeniden kilitlemesin
+      Element.prototype.requestPointerLock = function () {
+        if (document.pointerLockElement === this) return Promise.resolve();
+        return kilitle.apply(this, arguments);
+      };
+      var sonTik = -1000, onceki = 0, atilan = null;
+      function tik() { sonTik = performance.now(); }
+      window.addEventListener("mousedown", tik, true);
+      window.addEventListener("mouseup", tik, true);
+      document.addEventListener("pointerlockchange", tik, true);
+      window.addEventListener("mousemove", function (e) {
+        if (!document.pointerLockElement) { onceki = 0; return; }
+        var boy = Math.max(Math.abs(e.movementX), Math.abs(e.movementY));
+        var yeniTik = performance.now() - sonTik < 300;
+        // elin hareketi yavaş yavaş hızlanır; bir anda 4 katına çıkıyorsa sahtedir.
+        // Aynı yöne iki kere üst üste gelirse gerçekten hızlı çevriliyordur, geçer.
+        var ayniYon = atilan && atilan[0] * e.movementX + atilan[1] * e.movementY > 0;
+        if (boy > (yeniTik ? 60 : 350) && boy > onceki * 4 && !ayniYon) {
+          atilan = [e.movementX, e.movementY];
+          e.stopImmediatePropagation();
+          return;
+        }
+        atilan = null;
+        onceki = boy;
+      }, true);
+    })();
+
     var canvas = document.getElementById("unity-canvas");
 
     // Unity'nin uyarı mesajları birkaç saniye görünüp kaybolur

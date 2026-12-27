@@ -18,7 +18,7 @@ body {
 }
 #unity-canvas { display: block; width: 100%; height: 100%; background: #1a0620; outline: none; }
 /* ahşap çerçeve: ortası boş bir resim, oyunun üstüne oturur ama tıklamayı engellemez */
-#cerceve { position: absolute; left: -8.2%; top: -11%; width: 116.4%; height: 122%; pointer-events: none; z-index: 3; filter: brightness(.9); }
+#cerceve { position: absolute; left: -8.2%; top: -11%; width: 116.4%; height: 122%; pointer-events: none; z-index: 3; }
 
 /* yükleniyor ekranı */
 #yukleme { position: absolute; inset: 0; z-index: 2; background: #1a0620 url('yukleme.jpg') center / cover; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .5s; }
