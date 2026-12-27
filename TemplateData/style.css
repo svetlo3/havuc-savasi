@@ -1,0 +1,54 @@
+@font-face { font-family: 'Russo'; src: url('RussoOne-Regular.ttf'); font-display: swap; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: #2b0a33 url('arkaplan.jpg') center bottom / cover no-repeat fixed;
+  font-family: 'Russo', Arial, sans-serif; color: #ffe9d2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 10px 0 14px; overflow-x: hidden;
+}
+#logo { height: clamp(52px, 9vh, 92px); width: auto; display: block; filter: drop-shadow(0 6px 14px rgba(20, 0, 30, .7)); }
+
+/* oyun alanı: ekrana sığacak en büyük boy (16:10) */
+#oyun {
+  --en: max(560px, min(84vw, 1200px, calc((91vh - 128px) * 1.28)));
+  position: relative; width: var(--en); aspect-ratio: 16 / 10;
+  margin: calc(var(--en) * .074) 0 calc(var(--en) * .082);
+  box-shadow: 0 18px 50px 10px rgba(15, 0, 25, .65);
+}
+#unity-canvas { display: block; width: 100%; height: 100%; background: #1a0620; outline: none; }
+/* ahşap çerçeve: ortası boş bir resim, oyunun üstüne oturur ama tıklamayı engellemez */
+#cerceve { position: absolute; left: -8.2%; top: -11%; width: 116.4%; height: 122%; pointer-events: none; z-index: 3; }
+
+/* yükleniyor ekranı */
+#yukleme { position: absolute; inset: 0; z-index: 2; background: #1a0620 url('yukleme.jpg') center / cover; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .5s; }
+#yukleme::before { content: ''; position: absolute; inset: 0; background: rgba(26, 6, 32, .62); }
+#yukleme > * { position: relative; }
+#yukleme.bitti { opacity: 0; pointer-events: none; }
+#yazi { font-size: clamp(16px, 2.2vw, 24px); text-shadow: 0 2px 6px #000; }
+#cubuk { width: 46%; height: 20px; border-radius: 12px; background: rgba(20, 4, 26, .85); border: 3px solid #7a3f1d; overflow: hidden; }
+#dolu { height: 100%; width: 0; background: linear-gradient(#ffb04a, #f2701a); border-radius: 8px; transition: width .25s; }
+
+/* alt kısım */
+#alt { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; justify-content: center; }
+.tahta {
+  font: inherit; font-size: 21px; color: #2c100b; text-shadow: 0 1px 0 rgba(255, 205, 155, .5);
+  width: 250px; height: 56px; border: 0; cursor: pointer; background: url('buton.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 8px rgba(15, 0, 25, .55)); transition: transform .15s, filter .15s;
+}
+.tahta:hover, .tahta:focus-visible { transform: rotate(-1.2deg) scale(1.05); filter: drop-shadow(0 8px 10px rgba(15, 0, 25, .6)) brightness(1.12); outline: none; }
+#isim { font-size: 17px; text-shadow: 0 2px 5px #14001c, 0 0 14px #14001c; }
+
+#uyari { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 9; font-family: Arial, sans-serif; font-size: 14px; color: #2c100b; }
+#uyari div { background: #ffd9a0; border-radius: 8px; padding: 10px 16px; margin-bottom: 6px; }
+
+/* ateş böcekleri: oyun oynanırken durur ki oyunu yavaşlatmasın */
+.bocek { position: fixed; width: 6px; height: 6px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 12px 4px rgba(255, 200, 90, .55); opacity: 0; pointer-events: none; z-index: 0; animation: uc 9s ease-in-out infinite; }
+@keyframes uc { 0%, 100% { opacity: 0; transform: translate(0, 0); } 25% { opacity: .95; } 50% { opacity: .35; transform: translate(46px, -58px); } 75% { opacity: .9; } 90% { opacity: 0; transform: translate(-18px, -104px); } }
+.oynuyor .bocek { display: none; }
+@media (prefers-reduced-motion: reduce) { .bocek { display: none; } }
+
+/* telefon */
+body.mobil { padding: 0; }
+.mobil #logo, .mobil #alt, .mobil #cerceve, .mobil .bocek { display: none; }
+.mobil #oyun { width: 100vw; height: 100vh; aspect-ratio: auto; margin: 0; }
